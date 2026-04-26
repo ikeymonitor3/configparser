@@ -1,0 +1,30 @@
+# .gitlab-ci.yml
+stages:
+  - test
+
+variables:
+  GO_VERSION: "1.21"
+
+before_script:
+  - apt-get update -qq
+  - apt-get install -y -qq golang-$GO_VERSION git
+  - export PATH="/usr/lib/go-$GO_VERSION/bin:$PATH"
+  - go version
+  - go mod tidy
+
+lint:
+  stage: test
+  script:
+    - go vet ./...
+    - go fmt ./...
+
+build:
+  stage: test
+  script:
+    - go build ./...
+
+test:
+  stage: test
+  script:
+    - go test -v ./...
+  allow_failure: true
